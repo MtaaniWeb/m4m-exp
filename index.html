@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090914">
+  <title>M4M Production Engine</title>
+  <link rel="stylesheet" href="./css/styles.css">
+  <script type="importmap">
+    {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}
+  </script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="M4M Production Engine home">
+        <span class="brand-mark">M</span>
+        <span><strong>M4M</strong><small>PRODUCTION ENGINE</small></span>
+      </a>
+      <div class="project-name">
+        <span class="status-dot"></span>
+        <input id="projectTitle" value="EPHEMERA · First production" aria-label="Project title">
+        <span class="save-state" id="saveState">Local workspace</span>
+      </div>
+      <div class="top-actions">
+        <button class="button quiet" id="importProjectBtn">Import project</button>
+        <button class="button quiet" id="exportProjectBtn">Export project</button>
+        <button class="button primary" id="previewBtn"><span>▶</span> Preview</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="sidebar left-sidebar">
+        <div class="panel-heading">
+          <div><span class="eyebrow">WORKSPACE</span><h2>Production</h2></div>
+          <button class="icon-button" id="newSceneBtn" title="Add scene">＋</button>
+        </div>
+        <div class="project-card">
+          <div class="project-card-top"><span class="tiny-label">ACTIVE PROJECT</span><span class="pill">IN PROGRESS</span></div>
+          <strong id="sidebarProjectTitle">EPHEMERA</strong>
+          <p>A single-person visual narrative experience.</p>
+        </div>
+        <div class="section-label">SCENES <span id="sceneCount">01</span></div>
+        <div id="sceneList" class="scene-list"></div>
+        <div class="sidebar-bottom">
+          <div class="section-label">PRODUCTION PIPELINE</div>
+          <div class="pipeline-step active"><span>01</span><div><b>Visual assets</b><small>Import & organise</small></div><i>●</i></div>
+          <div class="pipeline-step"><span>02</span><div><b>Environment</b><small>Build the scene</small></div></div>
+          <div class="pipeline-step"><span>03</span><div><b>Motion</b><small>Animate elements</small></div></div>
+          <div class="pipeline-step"><span>04</span><div><b>Assembly</b><small>Connect scenes</small></div></div>
+        </div>
+      </aside>
+
+      <section class="main-area">
+        <div class="toolbar">
+          <div class="breadcrumbs"><span>EPHEMERA</span><b>/</b><strong id="currentSceneCrumb">01 · The Beginning</strong></div>
+          <div class="toolbar-actions">
+            <button class="tool-button active" id="selectTool" title="Select">↖ <span>Select</span></button>
+            <button class="tool-button" id="orbitTool" title="Orbit view">◉ <span>Orbit</span></button>
+            <span class="toolbar-divider"></span>
+            <button class="tool-button" id="resetViewBtn" title="Reset camera">⟲ <span>Reset view</span></button>
+          </div>
+        </div>
+        <div class="viewport-wrap">
+          <div class="viewport" id="viewport">
+            <div class="viewport-grid"></div>
+            <div class="viewport-label"><span class="live-dot"></span> SCENE VIEWPORT <span id="viewportSceneName">01 · THE BEGINNING</span></div>
+            <canvas id="sceneCanvas"></canvas>
+            <div class="viewport-empty" id="viewportEmpty">
+              <div class="empty-symbol">◈</div>
+              <h3>Your environment starts here.</h3>
+              <p>Import an image, add a 3D element, or begin with an atmospheric scene.</p>
+              <button class="button primary" id="emptyImportBtn">＋ Import visual asset</button>
+            </div>
+            <div class="viewport-hint">DRAG TO ORBIT <span>·</span> SCROLL TO ZOOM</div>
+            <div class="viewport-controls"><button id="zoomOutBtn">−</button><button id="zoomInBtn">＋</button></div>
+          </div>
+          <div class="timeline">
+            <div class="timeline-head"><div><span class="eyebrow">SCENE TIMELINE</span><strong>Motion & sequence</strong></div><div class="timeline-duration"><span>SCENE LENGTH</span><b id="durationLabel">12.0s</b></div></div>
+            <div class="timeline-track-area">
+              <div class="track-labels"><span>CAMERA</span><span>ENVIRONMENT</span><span>OBJECTS</span></div>
+              <div class="tracks">
+                <div class="ruler"><span>0s</span><span>3s</span><span>6s</span><span>9s</span><span>12s</span></div>
+                <div class="track"><div class="clip camera-clip">Camera drift</div></div>
+                <div class="track"><div class="clip environment-clip">Atmosphere</div></div>
+                <div class="track" id="objectTrack"><div class="clip object-clip">Scene elements</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <aside class="sidebar right-sidebar">
+        <div class="inspector-header"><div><span class="eyebrow">SCENE CONTROLS</span><h2>Inspector</h2></div><span class="inspector-icon">⌘</span></div>
+        <div class="inspector-scroll">
+          <section class="inspector-section">
+            <div class="section-title"><h3>Environment</h3><span class="section-number">01</span></div>
+            <label class="field-label" for="sceneName">Scene name</label>
+            <input class="text-field" id="sceneName" value="The Beginning">
+            <div class="field-row">
+              <div><label class="field-label" for="backgroundColor">Background</label><input type="color" id="backgroundColor" value="#090914" class="color-field"></div>
+              <div><label class="field-label" for="fogAmount">Atmospheric fog</label><input type="range" id="fogAmount" min="0" max="1" step=".01" value=".18"></div>
+            </div>
+            <label class="toggle-row"><span><b>Ambient particles</b><small>Subtle environmental movement</small></span><input type="checkbox" id="particlesToggle" checked><i></i></label>
+          </section>
+
+          <section class="inspector-section">
+            <div class="section-title"><h3>Build environment</h3><span class="section-number">02</span></div>
+            <div class="add-grid">
+              <button class="add-tile" id="addImageBtn"><span class="tile-icon">▧</span><b>Image plane</b><small>2.5D visual layer</small></button>
+              <button class="add-tile" id="addOrbBtn"><span class="tile-icon">◉</span><b>3D object</b><small>Sphere / monolith</small></button>
+              <button class="add-tile" id="addLightBtn"><span class="tile-icon">✧</span><b>Light source</b><small>Shape the atmosphere</small></button>
+              <button class="add-tile" id="addTextBtn"><span class="tile-icon">T</span><b>Scene marker</b><small>Spatial label</small></button>
+            </div>
+          </section>
+
+          <section class="inspector-section">
+            <div class="section-title"><h3>Selected element</h3><span class="section-number">03</span></div>
+            <div id="selectionEmpty" class="selection-empty">Select an element in the scene or add a new one to edit its properties.</div>
+            <div id="selectionControls" class="hidden">
+              <div class="selected-name"><span id="selectedTypeIcon">◉</span><input id="elementName" class="text-field" value="Element"></div>
+              <label class="field-label">Position</label>
+              <div class="triple-fields"><label>X<input type="number" step=".1" id="posX"></label><label>Y<input type="number" step=".1" id="posY"></label><label>Z<input type="number" step=".1" id="posZ"></label></div>
+              <label class="field-label">Scale</label>
+              <div class="triple-fields"><label>X<input type="number" step=".1" min=".05" id="scaleX"></label><label>Y<input type="number" step=".1" min=".05" id="scaleY"></label><label>Z<input type="number" step=".1" min=".05" id="scaleZ"></label></div>
+              <label class="field-label" for="motionPreset">Motion preset</label>
+              <select id="motionPreset" class="text-field">
+                <option value="none">No motion</option><option value="float">Slow float</option><option value="rotate">Continuous rotation</option><option value="pulse">Breathing / pulse</option><option value="orbit">Orbital movement</option>
+              </select>
+              <div class="field-row">
+                <div><label class="field-label" for="motionSpeed">Motion speed</label><input type="range" id="motionSpeed" min=".1" max="3" step=".1" value="1"></div>
+                <div><label class="field-label" for="elementOpacity">Opacity</label><input type="range" id="elementOpacity" min=".05" max="1" step=".05" value="1"></div>
+              </div>
+              <button class="button danger full-width" id="deleteElementBtn">Remove element</button>
+            </div>
+          </section>
+
+          <section class="inspector-section">
+            <div class="section-title"><h3>Scene sequence</h3><span class="section-number">04</span></div>
+            <p class="helper-copy">Scenes play in the order shown on the left. Add a scene to continue the narrative.</p>
+            <button class="button secondary full-width" id="addSceneBtn">＋ Add next scene</button>
+          </section>
+        </div>
+      </aside>
+    </main>
+    <input type="file" id="assetInput" accept="image/*" hidden>
+    <input type="file" id="projectInput" accept=".json,application/json" hidden>
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <div class="preview-overlay hidden" id="previewOverlay">
+    <div class="preview-top"><div class="brand"><span class="brand-mark">M</span><span><strong>M4M</strong><small>EXPERIENCE PREVIEW</small></span></div><span id="previewSceneTitle">THE BEGINNING</span><button class="button quiet" id="closePreviewBtn">Exit preview ✕</button></div>
+    <div id="previewCanvasHost"></div>
+    <div class="preview-bottom"><span id="previewProgress">01 / 01</span><button class="button primary" id="nextPreviewBtn">Continue <span>→</span></button></div>
+  </div>
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
