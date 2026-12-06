@@ -51,7 +51,7 @@ export class SceneEngine {
     if(el.type==='image'){
       const geometry=new THREE.PlaneGeometry(1,1);
       const material=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:el.opacity??1,side:THREE.DoubleSide,depthWrite:false});
-      if(el.src){const texture=new THREE.TextureLoader().load(el.src);texture.colorSpace=THREE.SRGBColorSpace;material.map=texture;}
+      if(el.src){const texture=((SceneEngine.tex??=new Map()).get(el.src)||(SceneEngine.tex.set(el.src,new THREE.TextureLoader().load(el.src)),SceneEngine.tex.get(el.src)));texture.colorSpace=THREE.SRGBColorSpace;material.map=texture;}
       else material.color.set('#283b50');
       obj=new THREE.Mesh(geometry,material);
       obj.userData.aspect=el.aspect||1.6;
